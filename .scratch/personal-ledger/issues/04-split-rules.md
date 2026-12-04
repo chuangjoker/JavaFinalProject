@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 01
 
 # Split Rule 領域邏輯(純 Java)
