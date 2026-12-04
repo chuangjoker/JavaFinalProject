@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 03, 06
 
 # Monthly Report

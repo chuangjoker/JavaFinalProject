@@ -1,9 +1,8 @@
 package com.example.ledger.personal;
 
 import com.example.ledger.user.User;
-import com.example.ledger.user.UserService;
+import com.example.ledger.user.CurrentUser;
 import jakarta.validation.Valid;
-import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,26 +16,21 @@ public class PersonalEntryController {
 
     private final PersonalEntryService entryService;
     private final CategoryService categoryService;
-    private final UserService userService;
 
-    public PersonalEntryController(PersonalEntryService entryService, CategoryService categoryService,
-                                   UserService userService) {
+    public PersonalEntryController(PersonalEntryService entryService, CategoryService categoryService) {
         this.entryService = entryService;
         this.categoryService = categoryService;
-        this.userService = userService;
     }
 
     @GetMapping("/entries")
-    public String list(Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+    public String list(@CurrentUser User me, Model model) {
         model.addAttribute("form", new EntryForm());
         return listView(me, model);
     }
 
     @PostMapping("/entries")
     public String create(@Valid @ModelAttribute("form") EntryForm form, BindingResult result,
-                         Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+                         @CurrentUser User me, Model model) {
         if (result.hasErrors()) {
             return listView(me, model);
         }
@@ -45,8 +39,7 @@ public class PersonalEntryController {
     }
 
     @GetMapping("/entries/{id}/edit")
-    public String editForm(@PathVariable Long id, Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+    public String editForm(@PathVariable Long id, @CurrentUser User me, Model model) {
         PersonalEntry entry = entryService.getOwned(me, id);
         EntryForm form = new EntryForm();
         form.setDate(entry.getDate());
@@ -60,8 +53,7 @@ public class PersonalEntryController {
 
     @PostMapping("/entries/{id}")
     public String update(@PathVariable Long id, @Valid @ModelAttribute("form") EntryForm form,
-                         BindingResult result, Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+                         BindingResult result, @CurrentUser User me, Model model) {
         if (result.hasErrors()) {
             return editView(id, me, model);
         }
@@ -70,8 +62,8 @@ public class PersonalEntryController {
     }
 
     @PostMapping("/entries/{id}/delete")
-    public String delete(@PathVariable Long id, Principal principal) {
-        entryService.delete(userService.requireByEmail(principal.getName()), id);
+    public String delete(@PathVariable Long id, @CurrentUser User me) {
+        entryService.delete(me, id);
         return "redirect:/entries";
     }
 

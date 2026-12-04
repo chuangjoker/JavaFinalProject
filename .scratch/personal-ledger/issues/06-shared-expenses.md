@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 04, 05
 
 # Shared Expense

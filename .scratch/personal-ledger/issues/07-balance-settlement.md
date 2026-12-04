@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 06
 
 # Balance 與 Settlement
