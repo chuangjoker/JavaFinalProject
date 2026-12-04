@@ -4,6 +4,7 @@ import com.example.ledger.group.GroupViews.GroupSummary;
 import com.example.ledger.group.GroupViews.GroupView;
 import com.example.ledger.group.GroupViews.MemberView;
 import com.example.ledger.user.User;
+import com.example.ledger.user.UserRepository;
 import java.security.SecureRandom;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,12 @@ public class GroupService {
     private static final int CODE_LENGTH = 8;
 
     private final ExpenseGroupRepository groups;
+    private final UserRepository users;
     private final SecureRandom random = new SecureRandom();
 
-    public GroupService(ExpenseGroupRepository groups) {
+    public GroupService(ExpenseGroupRepository groups, UserRepository users) {
         this.groups = groups;
+        this.users = users;
     }
 
     public ExpenseGroup create(User creator, String name, boolean household) {
@@ -44,6 +47,11 @@ public class GroupService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         return group;
+    }
+
+    /** Reloads a user inside the current transaction so it can be attached to new rows. */
+    public User managed(User user) {
+        return users.getReferenceById(user.getId());
     }
 
     @Transactional(readOnly = true)

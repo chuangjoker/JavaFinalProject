@@ -1,5 +1,6 @@
 package com.example.ledger.group;
 
+import com.example.ledger.expense.SharedExpenseService;
 import com.example.ledger.user.CurrentUser;
 import com.example.ledger.user.User;
 import jakarta.validation.Valid;
@@ -16,9 +17,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class GroupController {
 
     private final GroupService groupService;
+    private final SharedExpenseService expenseService;
 
-    public GroupController(GroupService groupService) {
+    public GroupController(GroupService groupService, SharedExpenseService expenseService) {
         this.groupService = groupService;
+        this.expenseService = expenseService;
     }
 
     @GetMapping("/groups")
@@ -52,6 +55,7 @@ public class GroupController {
     @GetMapping("/groups/{id}")
     public String detail(@CurrentUser User me, @PathVariable Long id, Model model) {
         model.addAttribute("group", groupService.view(me, id));
+        model.addAttribute("expenses", expenseService.listFor(me, id));
         return "group-detail";
     }
 

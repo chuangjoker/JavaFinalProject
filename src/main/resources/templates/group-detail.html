@@ -22,6 +22,39 @@
         </ul>
         <div class="text-muted small">邀請碼:<code th:text="${group.inviteCode}">CODE</code>(分享給朋友,讓他們加入)</div>
     </section>
+
+    <section class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">分帳紀錄</h2>
+            <a class="btn btn-primary btn-sm" th:href="@{/groups/{id}/expenses/new(id=${group.id})}">新增分帳</a>
+        </div>
+        <div class="card mb-2" th:each="e : ${expenses}">
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong th:text="${e.description}">說明</strong>
+                        <span class="text-muted small" th:text="${e.date} + ' · ' + ${e.splitLabel}"></span>
+                    </div>
+                    <div class="text-end">
+                        <span th:text="'NT$ ' + ${e.totalAmount}">金額</span>
+                        <span class="text-muted small" th:text="'(' + ${e.payerName} + ' 先付)'"></span>
+                    </div>
+                </div>
+                <div class="small text-muted">
+                    <span th:each="s : ${e.shares}" class="me-3" th:text="${s.memberName} + ' ' + ${s.amount}"></span>
+                </div>
+                <div class="mt-1" th:if="${e.canEdit}">
+                    <a class="btn btn-sm btn-outline-secondary"
+                       th:href="@{/groups/{g}/expenses/{x}/edit(g=${group.id},x=${e.id})}">編輯</a>
+                    <form class="d-inline" method="post"
+                          th:action="@{/groups/{g}/expenses/{x}/delete(g=${group.id},x=${e.id})}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">刪除</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="text-muted" th:if="${#lists.isEmpty(expenses)}">還沒有分帳紀錄</div>
+    </section>
 </main>
 </body>
 </html>
