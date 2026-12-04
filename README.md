@@ -12,6 +12,8 @@
 
 金額一律是新台幣整數元。
 
+登入頁有「記住我」:勾選後 14 天內關掉瀏覽器也不用重新登入。cookie 裡只有帳號與簽章,不含密碼。簽章用的金鑰預設是開發用的值,放到別的環境前請設定環境變數 `LEDGER_SECURITY_REMEMBER_ME_KEY` 為一段很長的隨機字串。
+
 ## 技術
 
 Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymeleaf、Bootstrap、H2 / PostgreSQL。
