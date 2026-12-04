@@ -18,12 +18,21 @@ class H2ConsoleTests {
 
     @Test
     void h2ConsoleIsReachableWithoutApplicationLogin() throws Exception {
+        assertConsoleOpens("/h2-console/");
+    }
+
+    @Test
+    void h2ConsoleIsReachableWithoutTrailingSlash() throws Exception {
+        assertConsoleOpens("/h2-console");
+    }
+
+    private void assertConsoleOpens(String path) throws Exception {
         HttpClient client = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build();
 
         HttpResponse<String> response = client.send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/h2-console/")).build(),
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).build(),
                 HttpResponse.BodyHandlers.ofString());
 
         assertThat(response.statusCode()).isEqualTo(200);
