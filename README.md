@@ -10,14 +10,26 @@ Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Thymeleaf、Bootstrap、Po
 
 ## 啟動
 
-需要 JDK 21 以上(需設定 `JAVA_HOME`)與 Docker Desktop。
+預設使用 H2 檔案資料庫,不需要安裝資料庫或 Docker。資料存在專案的 `data/` 資料夾。
+
+**IntelliJ**:開啟專案資料夾,執行 `LedgerApplication`(旁邊的綠色三角形)。
+
+**命令列**(需設定 `JAVA_HOME`,JDK 21 以上):
 
 ```bash
-docker compose up -d     # 啟動 PostgreSQL
-./mvnw spring-boot:run   # 啟動應用(Windows PowerShell 用 .\mvnw.cmd)
+./mvnw spring-boot:run   # Windows PowerShell 用 .\mvnw.cmd
 ```
 
 開啟 http://localhost:8080 。
+
+### 改用 PostgreSQL(需要 Docker Desktop)
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+IntelliJ 內則在執行設定的 Active profiles 欄位填入 `postgres`。
 
 ## 測試
 

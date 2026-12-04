@@ -12,4 +12,4 @@ Blocked by: none
 
 ## Comments
 
-- `docker compose up` 尚未在本機驗證(未安裝 Docker Desktop)。目前 compose 只含 PostgreSQL,應用以 `./mvnw spring-boot:run` 啟動;「一鍵啟動整個應用」留待後續 issue。
+- 預設改用 H2 檔案資料庫(IntelliJ 直接可跑);PostgreSQL 以 `postgres` profile 啟用。PostgreSQL 與 `docker compose up` 尚未在本機驗證(未安裝 Docker Desktop)。

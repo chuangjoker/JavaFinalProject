@@ -33,3 +33,6 @@ build/
 .vscode/
 
 .claude/settings.local.json
+
+# Local H2 database files
+data/
