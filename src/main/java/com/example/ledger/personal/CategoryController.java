@@ -1,9 +1,8 @@
 package com.example.ledger.personal;
 
 import com.example.ledger.user.User;
-import com.example.ledger.user.UserService;
+import com.example.ledger.user.CurrentUser;
 import jakarta.validation.Valid;
-import java.security.Principal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,16 +15,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class CategoryController {
 
     private final CategoryService categoryService;
-    private final UserService userService;
 
-    public CategoryController(CategoryService categoryService, UserService userService) {
+    public CategoryController(CategoryService categoryService) {
         this.categoryService = categoryService;
-        this.userService = userService;
     }
 
     @GetMapping("/categories")
-    public String list(Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+    public String list(@CurrentUser User me, Model model) {
         model.addAttribute("categories", categoryService.listFor(me));
         model.addAttribute("form", new CategoryForm());
         return "categories";
@@ -33,8 +29,7 @@ public class CategoryController {
 
     @PostMapping("/categories")
     public String create(@Valid @ModelAttribute("form") CategoryForm form, BindingResult result,
-                         Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+                         @CurrentUser User me, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("categories", categoryService.listFor(me));
             return "categories";
@@ -50,8 +45,7 @@ public class CategoryController {
     }
 
     @PostMapping("/categories/{id}/delete")
-    public String delete(@PathVariable Long id, Principal principal, Model model) {
-        User me = userService.requireByEmail(principal.getName());
+    public String delete(@PathVariable Long id, @CurrentUser User me, Model model) {
         try {
             categoryService.delete(me, id);
         } catch (CategoryInUseException e) {

@@ -1,6 +1,5 @@
 package com.example.ledger.recurring;
 
-import java.time.LocalDate;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -18,11 +17,11 @@ public class RecurringExpenseScheduler {
 
     @EventListener(ApplicationReadyEvent.class)
     public void catchUpOnStartup() {
-        service.generateDue(LocalDate.now());
+        service.generateDueToday();
     }
 
     @Scheduled(cron = "0 5 0 * * *")
     public void daily() {
-        service.generateDue(LocalDate.now());
+        service.generateDueToday();
     }
 }

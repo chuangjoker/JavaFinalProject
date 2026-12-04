@@ -10,15 +10,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.ledger.support.AbstractWebTest;
+import com.example.ledger.support.FixedClockConfig;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Import;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+@Import(FixedClockConfig.class)
 class RecurringExpenseTests extends AbstractWebTest {
 
     @Autowired
@@ -48,9 +51,14 @@ class RecurringExpenseTests extends AbstractWebTest {
 
     private MockHttpServletRequestBuilder templateRequest(String url, MockHttpSession session, String amount,
                                                           String day) {
+        return templateRequest(url, session, amount, day, "2026-10-01");
+    }
+
+    private MockHttpServletRequestBuilder templateRequest(String url, MockHttpSession session, String amount,
+                                                          String day, String startDate) {
         return post(url).with(csrf()).session(session)
                 .param("description", "房租")
-                .param("date", "2026-10-01")
+                .param("date", startDate)
                 .param("dayOfMonth", day)
                 .param("amount", amount)
                 .param("payerId", String.valueOf(aliceId))
@@ -173,10 +181,11 @@ class RecurringExpenseTests extends AbstractWebTest {
         mockMvc.perform(post("/groups/" + householdId + "/recurring/" + templateId() + "/delete")
                         .with(csrf()).session(alice))
                 .andExpect(redirectedUrl("/groups/" + householdId + "/recurring"));
-        recurringService.generateDue(LocalDate.of(2026, 12, 10));
+        recurringService.generateDue(LocalDate.of(2027, 1, 6));
 
         assertThat(count("recurring_expense")).isZero();
-        assertThat(count("shared_expense")).isZero();
+        // Only the three expenses made when the template was created; January was never generated.
+        assertThat(count("shared_expense")).isEqualTo(3);
     }
 
     @Test
@@ -201,5 +210,22 @@ class RecurringExpenseTests extends AbstractWebTest {
                 .andExpect(content().string(containsString("房租")))
                 .andExpect(content().string(containsString("15000")));
         assertThat(List.of(aliceId, bobId)).hasSize(2);
+    }
+
+    @Test
+    void creatingATemplateImmediatelyGeneratesTheExpensesThatAreAlreadyDue() throws Exception {
+        // "Today" is pinned to 2026-12-10, so October, November and December are all overdue.
+        createTemplate(alice, householdId, "15000", "5");
+
+        assertThat(jdbc.queryForList("select date from shared_expense order by date", LocalDate.class))
+                .containsExactly(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 11, 5), LocalDate.of(2026, 12, 5));
+    }
+
+    @Test
+    void aTemplateStartingInTheFutureGeneratesNothingYet() throws Exception {
+        mockMvc.perform(templateRequest("/groups/" + householdId + "/recurring", alice, "15000", "5", "2027-03-01"));
+
+        assertThat(count("recurring_expense")).isEqualTo(1);
+        assertThat(count("shared_expense")).isZero();
     }
 }

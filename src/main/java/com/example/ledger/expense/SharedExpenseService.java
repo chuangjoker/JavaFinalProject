@@ -61,7 +61,7 @@ public class SharedExpenseService {
         for (ExpenseShare share : expense.getShares()) {
             form.getParticipantIds().add(share.getMember().getId());
             if (share.getInputValue() != null) {
-                form.getValues().put(share.getMember().getId(), tidy(share.getInputValue()));
+                form.getValues().put(share.getMember().getId(), SplitSupport.tidy(share.getInputValue()));
             }
         }
         return form;
@@ -89,30 +89,24 @@ public class SharedExpenseService {
      */
     @Transactional(readOnly = true)
     public List<Share> validate(ExpenseGroup group, SplitForm form) {
-        memberOf(group, form.getPayerId());
+        SplitSupport.memberOf(group, form.getPayerId());
         List<Share> computed = computeShares(form);
-        computed.forEach(share -> memberOf(group, share.memberId()));
+        computed.forEach(share -> SplitSupport.memberOf(group, share.memberId()));
         return computed;
     }
 
     /** Fills a new or existing expense from the form, checking that everyone involved is a member. */
     private void apply(SharedExpense expense, ExpenseGroup group, SplitForm form) {
-        User payer = memberOf(group, form.getPayerId());
+        User payer = SplitSupport.memberOf(group, form.getPayerId());
         List<Share> computed = validate(group, form);
         List<ExpenseShare> shares = new ArrayList<>();
         for (Share share : computed) {
-            User member = memberOf(group, share.memberId());
+            User member = SplitSupport.memberOf(group, share.memberId());
             BigDecimal input = form.getSplitType() == SplitType.EQUAL ? null : form.getValues().get(share.memberId());
             shares.add(new ExpenseShare(expense, member, share.amount(), input));
         }
         expense.describe(form.getDescription().trim(), form.getDate(), form.getAmount(), payer, form.getSplitType());
         expense.replaceShares(shares);
-    }
-
-    /** 600.00 -> 600 and 33.50 -> 33.5, never the scientific form 6E+2. */
-    private static BigDecimal tidy(BigDecimal value) {
-        BigDecimal stripped = value.stripTrailingZeros();
-        return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
     }
 
     private List<Share> computeShares(SplitForm form) {
@@ -122,13 +116,6 @@ public class SharedExpenseService {
         } catch (IllegalArgumentException e) {
             throw new InvalidSplitException(SPLIT_HINT);
         }
-    }
-
-    private User memberOf(ExpenseGroup group, Long userId) {
-        return group.getMembers().stream()
-                .filter(member -> member.getId().equals(userId))
-                .findFirst()
-                .orElseThrow(() -> new InvalidSplitException("付款人與分攤者必須是群組成員"));
     }
 
     private SharedExpense changeable(User me, ExpenseGroup group, Long expenseId) {

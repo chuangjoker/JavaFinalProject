@@ -1,13 +1,14 @@
 package com.example.ledger.recurring;
 
-import com.example.ledger.expense.InvalidSplitException;
 import com.example.ledger.expense.SharedExpenseService;
 import com.example.ledger.expense.SplitForm;
+import com.example.ledger.expense.SplitSupport;
 import com.example.ledger.group.ExpenseGroup;
 import com.example.ledger.group.GroupService;
 import com.example.ledger.recurring.RecurringViews.RecurringView;
 import com.example.ledger.user.User;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,9 +33,12 @@ public class RecurringExpenseService {
     private final GroupService groupService;
     private final SharedExpenseService expenseService;
     private final TransactionTemplate transaction;
+    private final Clock clock;
 
     public RecurringExpenseService(RecurringExpenseRepository recurring, GroupService groupService,
-                                   SharedExpenseService expenseService, PlatformTransactionManager txManager) {
+                                   SharedExpenseService expenseService, PlatformTransactionManager txManager,
+                                   Clock clock) {
+        this.clock = clock;
         this.recurring = recurring;
         this.groupService = groupService;
         this.expenseService = expenseService;
@@ -46,7 +50,10 @@ public class RecurringExpenseService {
         expenseService.validate(group, form);
         RecurringExpense template = new RecurringExpense(group, groupService.managed(me));
         apply(template, group, form);
-        return recurring.save(template);
+        RecurringExpense saved = recurring.save(template);
+        // Do not make people wait for tomorrow's run to see what is already due (e.g. this month's rent).
+        generateFor(saved.getId(), LocalDate.now(clock));
+        return saved;
     }
 
     public void update(User me, Long groupId, Long id, RecurringForm form) {
@@ -87,6 +94,12 @@ public class RecurringExpenseService {
      * Each template runs in its own transaction so one broken template cannot block the others.
      */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public void generateDueToday() {
+        generateDue(LocalDate.now(clock));
+    }
+
+    /** Same as {@link #generateDueToday()} for a chosen day. */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void generateDue(LocalDate today) {
         for (Long id : recurring.findAll().stream().map(RecurringExpense::getId).toList()) {
             try {
@@ -114,11 +127,11 @@ public class RecurringExpenseService {
 
     private void apply(RecurringExpense template, ExpenseGroup group, RecurringForm form) {
         template.describe(form.getDescription().trim(), form.getAmount(), form.getDayOfMonth(),
-                memberOf(group, form.getPayerId()), form.getSplitType(), form.getDate());
+                SplitSupport.memberOf(group, form.getPayerId()), form.getSplitType(), form.getDate());
         List<RecurringParticipant> participants = new ArrayList<>();
         for (Long memberId : form.getParticipantIds()) {
             BigDecimal input = form.getValues().get(memberId);
-            participants.add(new RecurringParticipant(template, memberOf(group, memberId), input));
+            participants.add(new RecurringParticipant(template, SplitSupport.memberOf(group, memberId), input));
         }
         template.replaceParticipants(participants);
     }
@@ -135,21 +148,9 @@ public class RecurringExpenseService {
                 .forEach(p -> {
                     form.getParticipantIds().add(p.getMember().getId());
                     if (p.getInputValue() != null) {
-                        form.getValues().put(p.getMember().getId(), tidy(p.getInputValue()));
+                        form.getValues().put(p.getMember().getId(), SplitSupport.tidy(p.getInputValue()));
                     }
                 });
-    }
-
-    private static BigDecimal tidy(BigDecimal value) {
-        BigDecimal stripped = value.stripTrailingZeros();
-        return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
-    }
-
-    private User memberOf(ExpenseGroup group, Long userId) {
-        return group.getMembers().stream()
-                .filter(member -> member.getId().equals(userId))
-                .findFirst()
-                .orElseThrow(() -> new InvalidSplitException("付款人與分攤者必須是群組成員"));
     }
 
     /** @throws ResponseStatusException 404 unless this is a household group the user belongs to */

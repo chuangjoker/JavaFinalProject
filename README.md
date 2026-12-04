@@ -4,9 +4,17 @@
 
 術語見 [GLOSSARY.md](GLOSSARY.md),規格見 [.scratch/personal-ledger/spec.md](.scratch/personal-ledger/spec.md),決策見 [docs/adr/](docs/adr/)。
 
+## 功能
+
+- **個人記帳**:註冊登入、自訂分類、收入與支出紀錄、每月報表(含你在分帳中的份額)。
+- **多人分帳**:建立群組、用邀請碼加入;分帳可選擇參與的人,支援平均分攤、指定金額、百分比三種方式;自動算出誰欠誰,並可記錄還款。
+- **家庭帳**:家庭群組可設定每月固定支出(例如房租),到期自動產生分帳,停機漏掉的月份會補上。
+
+金額一律是新台幣整數元。
+
 ## 技術
 
-Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Thymeleaf、Bootstrap、PostgreSQL。
+Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymeleaf、Bootstrap、H2 / PostgreSQL。
 
 ## 啟動
 
