@@ -39,6 +39,28 @@ Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymelea
 
 按 Connect 後,左側可看到 `USERS` 等資料表。H2 Console 只在預設的 H2 模式啟用,且只接受本機連線;使用 `postgres` profile 時會關閉。
 
+### 示範模式(展示用)
+
+用獨立的資料庫檔案(`data/demo`)預先建好示範資料,**不會動到你自己的 `data/ledger`**:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+IntelliJ 內則在執行設定的 Active profiles 欄位填入 `demo`。想重置示範資料,停掉應用後刪除 `data/demo*` 檔案即可。
+
+| 帳號 | 密碼 | 說明 |
+|---|---|---|
+| `alice@demo.com` | `demo12345` | 有個人帳目與月報表,是旅行團與家庭帳的成員 |
+| `bob@demo.com` | `demo12345` | 旅行團與家庭帳的成員 |
+| `carol@demo.com` | `demo12345` | 旅行團的成員 |
+
+示範內容:
+
+- **旅行團**:四筆分帳,涵蓋平均、指定金額、百分比三種方式,其中一筆 100 元分三人會有餘數(34 / 33 / 33),還有一筆還款。算出的結餘是 Bob 欠 Alice 733、Carol 欠 Alice 533、Bob 欠 Carol 500。
+- **我們的家**(家庭帳):每月 5 日的房租與每月 15 日的網路費,開始日期在數個月前,已自動補出到期的月份。
+- Alice 的個人帳目與當月、上月的月報表。
+
 ### 改用 PostgreSQL(需要 Docker Desktop)
 
 ```bash
