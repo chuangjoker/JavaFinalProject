@@ -14,6 +14,10 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    public User requireByEmail(String email) {
+        return users.findByEmail(email).orElseThrow();
+    }
+
     public User register(RegistrationForm form) {
         String email = form.getEmail().trim().toLowerCase();
         if (users.findByEmail(email).isPresent()) {

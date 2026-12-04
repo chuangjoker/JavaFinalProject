@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 02
 
 # Category 與 Personal Entry
