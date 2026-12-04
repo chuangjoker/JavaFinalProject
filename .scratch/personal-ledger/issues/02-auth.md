@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 01
 
 # 註冊與登入
