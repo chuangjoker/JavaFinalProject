@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 06
 
 # Household Group 與 Recurring Expense

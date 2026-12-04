@@ -81,10 +81,24 @@ public class SharedExpenseService {
                 .toList();
     }
 
+    /**
+     * Checks that the payer and everyone in the split belong to the group and that the split adds up.
+     *
+     * @throws InvalidSplitException if not
+     * @return the computed shares
+     */
+    @Transactional(readOnly = true)
+    public List<Share> validate(ExpenseGroup group, SplitForm form) {
+        memberOf(group, form.getPayerId());
+        List<Share> computed = computeShares(form);
+        computed.forEach(share -> memberOf(group, share.memberId()));
+        return computed;
+    }
+
     /** Fills a new or existing expense from the form, checking that everyone involved is a member. */
     private void apply(SharedExpense expense, ExpenseGroup group, SplitForm form) {
         User payer = memberOf(group, form.getPayerId());
-        List<Share> computed = computeShares(form);
+        List<Share> computed = validate(group, form);
         List<ExpenseShare> shares = new ArrayList<>();
         for (Share share : computed) {
             User member = memberOf(group, share.memberId());

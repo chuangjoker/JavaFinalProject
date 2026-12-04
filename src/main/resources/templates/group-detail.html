@@ -20,6 +20,9 @@
             <li class="list-inline-item badge text-bg-secondary" th:each="m : ${group.members}"
                 th:text="${m.displayName}">成員</li>
         </ul>
+        <div class="mb-2" th:if="${group.household}">
+            <a class="btn btn-outline-info btn-sm" th:href="@{/groups/{id}/recurring(id=${group.id})}">管理每月固定支出</a>
+        </div>
         <div class="text-muted small">邀請碼:<code th:text="${group.inviteCode}">CODE</code>(分享給朋友,讓他們加入)</div>
     </section>
 
