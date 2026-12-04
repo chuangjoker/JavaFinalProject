@@ -156,4 +156,13 @@ class EntryTests {
                 .andExpect(content().string(containsString("午餐便當")))
                 .andExpect(content().string(containsString("120")));
     }
+
+    @Test
+    void entriesPageOpensForANewUserWithNoCategories() throws Exception {
+        MockHttpSession alice = TestLogin.registerAndLogin(mockMvc, "alice@test.com");
+
+        mockMvc.perform(get("/entries").session(alice))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("請先到")));
+    }
 }
