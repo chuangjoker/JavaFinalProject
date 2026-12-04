@@ -15,6 +15,8 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
+                        // Bootstrap CSS must load on the login page, before anyone is logged in.
+                        .requestMatchers("/webjars/**").permitAll()
                         // Dev-only H2 console; it has its own login and only accepts local connections.
                         .requestMatchers("/h2-console/**").permitAll()
                         .anyRequest().authenticated())
