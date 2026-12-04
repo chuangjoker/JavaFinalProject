@@ -22,6 +22,15 @@ Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Thymeleaf、Bootstrap、Po
 
 開啟 http://localhost:8080 。
 
+### 查看資料庫(開發用)
+
+應用啟動後開 http://localhost:8080/h2-console ,填入:
+
+- JDBC URL:`jdbc:h2:file:./data/ledger`
+- User Name:`sa`,密碼留空
+
+按 Connect 後,左側可看到 `USERS` 等資料表。H2 Console 只在預設的 H2 模式啟用,且只接受本機連線;使用 `postgres` profile 時會關閉。
+
 ### 改用 PostgreSQL(需要 Docker Desktop)
 
 ```bash
