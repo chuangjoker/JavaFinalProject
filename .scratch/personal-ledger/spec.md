@@ -31,7 +31,7 @@ Java 21、Spring Boot 4.x(Initializr 已不提供 3.x)、Maven、Spring Data JPA
 - 以每日排程檢查並補上漏掉的月份,產生 Shared Expense。
 
 ### 4. 加分項(完成 1 到 3 後才做)
-簡化債務、圖表、Swagger API 文件。
+簡化債務、圖表。
 
 ## 非功能需求
 - 金額為 TWD 整數元,無匯率。
