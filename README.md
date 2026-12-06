@@ -16,7 +16,7 @@
 
 ## 技術
 
-Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymeleaf、Bootstrap、H2 / PostgreSQL。
+Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymeleaf、Bootstrap、H2。
 
 ## 啟動
 
@@ -39,7 +39,7 @@ Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymelea
 - JDBC URL:`jdbc:h2:file:./data/ledger`
 - User Name:`sa`,密碼留空
 
-按 Connect 後,左側可看到 `USERS` 等資料表。H2 Console 只在預設的 H2 模式啟用,且只接受本機連線;使用 `postgres` profile 時會關閉。
+按 Connect 後,左側可看到 `USERS` 等資料表。H2 Console 只在預設的 H2 模式啟用,且只接受本機連線。
 
 ### 示範模式(展示用)
 
@@ -63,19 +63,10 @@ IntelliJ 內則在執行設定的 Active profiles 欄位填入 `demo`。想重�
 - **我們的家**(家庭帳):每月 5 日的房租與每月 15 日的網路費,開始日期在數個月前,已自動補出到期的月份。
 - Alice 的個人帳目與當月、上月的月報表。
 
-### 改用 PostgreSQL(需要 Docker Desktop)
-
-```bash
-docker compose up -d
-./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
-```
-
-IntelliJ 內則在執行設定的 Active profiles 欄位填入 `postgres`。
-
 ## 測試
 
 ```bash
 ./mvnw test
 ```
 
-測試使用 H2 記憶體資料庫,不需要 Docker。
+測試使用 H2 記憶體資料庫。

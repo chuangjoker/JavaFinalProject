@@ -8,7 +8,7 @@
 
 ## 技術
 
-Java 21、Spring Boot 4.x(Initializr 已不提供 3.x)、Maven、Spring Data JPA、Spring Security、Thymeleaf、Bootstrap、PostgreSQL(Docker Compose)、JUnit 5、Mockito。
+Java 21、Spring Boot 4.x(Initializr 已不提供 3.x)、Maven、Spring Data JPA、Spring Security、Thymeleaf、Bootstrap、H2 檔案資料庫、JUnit 5、Mockito。
 
 ## 功能需求
 
@@ -35,7 +35,7 @@ Java 21、Spring Boot 4.x(Initializr 已不提供 3.x)、Maven、Spring Data JPA
 
 ## 非功能需求
 - 金額為 TWD 整數元,無匯率。
-- Docker Compose 一鍵啟動;README 說明啟動方式與架構。
+- 不需安裝資料庫即可啟動(H2 檔案資料庫);README 說明啟動方式與架構。
 - 核心邏輯有單元測試(Split Rule、Balance、Recurring Expense 補帳),Controller 有基本整合測試。
 
 ## 頁面

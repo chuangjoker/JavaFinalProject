@@ -1,4 +1,4 @@
-Status: implemented (docker compose 待驗證)
+Status: implemented (PostgreSQL 與 Docker Compose 已移除,只用 H2)
 Blocked by: none
 
 # 專案骨架與 Docker Compose
