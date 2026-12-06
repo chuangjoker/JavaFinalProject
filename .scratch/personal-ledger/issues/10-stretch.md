@@ -1,4 +1,4 @@
-Status: open
+Status: resolved
 Blocked by: 07, 08, 09
 
 # 加分項
