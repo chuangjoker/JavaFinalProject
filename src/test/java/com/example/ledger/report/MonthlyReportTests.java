@@ -45,6 +45,32 @@ class MonthlyReportTests extends AbstractWebTest {
     }
 
     @Test
+    void theMonthShowsAPieChartOfSpendingPerCategory() throws Exception {
+        MockHttpSession alice = login("alice@test.com");
+        addEntry(alice, categoryId(alice, "餐飲"), "2026-12-01", "EXPENSE", "300", "lunch");
+        addEntry(alice, categoryId(alice, "交通"), "2026-12-02", "EXPENSE", "100", "bus");
+        addEntry(alice, categoryId(alice, "薪水"), "2026-12-03", "INCOME", "50000", "pay");
+
+        mockMvc.perform(get("/reports").param("month", "2026-12").session(alice))
+                .andExpect(content().string(containsString("id=\"expenseChart\"")))
+                .andExpect(content().string(containsString("/webjars/chart.js/4.5.1/dist/chart.umd.min.js")))
+                // Thymeleaf escapes non-ASCII characters in JSON; categories come sorted by name: 交通, 餐飲.
+                .andExpect(content().string(containsString("[\"\\u4EA4\\u901A\",\"\\u9910\\u98F2\"]")))
+                .andExpect(content().string(containsString("[100,300]")));
+    }
+
+    @Test
+    void aMonthWithoutSpendingHasNoChart() throws Exception {
+        MockHttpSession alice = login("alice@test.com");
+        addEntry(alice, categoryId(alice, "薪水"), "2026-12-03", "INCOME", "50000", "pay");
+
+        mockMvc.perform(get("/reports").param("month", "2026-12").session(alice))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("expenseChart"))))
+                .andExpect(content().string(not(containsString("chart.umd"))));
+    }
+
+    @Test
     void otherUsersEntriesAreNotIncluded() throws Exception {
         MockHttpSession alice = login("alice@test.com");
         MockHttpSession bob = login("bob@test.com");

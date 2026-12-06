@@ -17,6 +17,13 @@
         </span>
     </div>
 
+    <section class="mb-4" th:if="${!#lists.isEmpty(report.expenseRows)}">
+        <h2 class="h5 text-center">支出分類比例</h2>
+        <div class="mx-auto" style="max-width: 360px;">
+            <canvas id="expenseChart" aria-label="各分類支出比例圓餅圖" role="img"></canvas>
+        </div>
+    </section>
+
     <table class="table">
         <thead><tr><th>分類</th><th class="text-end">收入</th><th class="text-end">支出</th></tr></thead>
         <tbody>
@@ -41,5 +48,32 @@
     </table>
     <p class="text-muted small">「分帳」是你在群組共同支出中應負擔的份額,不含別人的部分。</p>
 </main>
+<script th:if="${!#lists.isEmpty(report.expenseRows)}" src="/webjars/chart.js/4.5.1/dist/chart.umd.min.js"></script>
+<script th:if="${!#lists.isEmpty(report.expenseRows)}" th:inline="javascript">
+    new Chart(document.getElementById('expenseChart'), {
+        type: 'pie',
+        data: {
+            labels: /*[[${report.expenseRows.![categoryName]}]]*/ [],
+            datasets: [{
+                data: /*[[${report.expenseRows.![expense]}]]*/ [],
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14',
+                    '#20c997', '#0dcaf0', '#d63384', '#6c757d']
+            }]
+        },
+        options: {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function (item) {
+                            var total = item.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                            var percent = Math.round(item.parsed * 1000 / total) / 10;
+                            return item.label + ': NT$ ' + item.parsed + '(' + percent + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
 </body>
 </html>

@@ -27,6 +27,12 @@ class StaticAssetsTests extends AbstractWebTest {
     }
 
     @Test
+    void chartJsIsServedFromTheAppWithoutLoggingIn() throws Exception {
+        mockMvc.perform(get("/webjars/chart.js/4.5.1/dist/chart.umd.min.js"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void theLoginPageLoadsTheLocalBootstrap() throws Exception {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
