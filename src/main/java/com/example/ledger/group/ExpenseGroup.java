@@ -34,6 +34,10 @@ public class ExpenseGroup {
     @Column(nullable = false)
     private boolean household;
 
+    /** When on, the group's balances are shown rearranged into the fewest payments. */
+    @Column(nullable = false, columnDefinition = "boolean not null default false")
+    private boolean simplifyDebts;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by")
     private User createdBy;
@@ -79,6 +83,14 @@ public class ExpenseGroup {
 
     public boolean isHousehold() {
         return household;
+    }
+
+    public boolean isSimplifyDebts() {
+        return simplifyDebts;
+    }
+
+    public void setSimplifyDebts(boolean simplifyDebts) {
+        this.simplifyDebts = simplifyDebts;
     }
 
     public User getCreatedBy() {

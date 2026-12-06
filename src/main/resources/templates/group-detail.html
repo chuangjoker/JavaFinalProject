@@ -27,7 +27,15 @@
     </section>
 
     <section class="mb-4">
-        <h2 class="h5">結算狀況</h2>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">結算狀況</h2>
+            <form method="post" th:action="@{/groups/{id}/simplify-debts(id=${group.id})}">
+                <input type="hidden" name="enabled" th:value="${!group.simplifyDebts}">
+                <button class="btn btn-sm" type="submit"
+                        th:classappend="${group.simplifyDebts} ? 'btn-success' : 'btn-outline-secondary'"
+                        th:text="${group.simplifyDebts} ? '簡化債務:開(點擊關閉)' : '簡化債務:關(點擊開啟)'">簡化債務</button>
+            </form>
+        </div>
         <div class="alert alert-danger" th:if="${settleError}" th:text="${settleError}"></div>
         <ul class="list-group mb-2">
             <li class="list-group-item d-flex justify-content-between" th:each="b : ${balances}">

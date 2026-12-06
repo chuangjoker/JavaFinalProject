@@ -49,6 +49,11 @@ public class GroupService {
         return group;
     }
 
+    /** Any member may switch the group's simplify-debts setting on or off. */
+    public void setSimplifyDebts(User user, Long groupId, boolean enabled) {
+        requireMember(user, groupId).setSimplifyDebts(enabled);
+    }
+
     /** Reloads a user inside the current transaction so it can be attached to new rows. */
     public User managed(User user) {
         return users.getReferenceById(user.getId());
@@ -68,7 +73,8 @@ public class GroupService {
         List<MemberView> members = group.getMembers().stream()
                 .map(member -> new MemberView(member.getId(), member.getDisplayName()))
                 .toList();
-        return new GroupView(group.getId(), group.getName(), group.isHousehold(), group.getInviteCode(), members);
+        return new GroupView(group.getId(), group.getName(), group.isHousehold(), group.getInviteCode(),
+                group.isSimplifyDebts(), members);
     }
 
     private String newInviteCode() {

@@ -14,6 +14,7 @@ public final class GroupViews {
     public record GroupSummary(long id, String name, boolean household, int memberCount) {
     }
 
-    public record GroupView(long id, String name, boolean household, String inviteCode, List<MemberView> members) {
+    public record GroupView(long id, String name, boolean household, String inviteCode,
+                           boolean simplifyDebts, List<MemberView> members) {
     }
 }

@@ -44,7 +44,11 @@ public class BalanceService {
 
         Map<Long, String> names = group.getMembers().stream()
                 .collect(Collectors.toMap(User::getId, User::getDisplayName, (a, b) -> a));
-        return BalanceCalculator.calculate(paid, repayments).stream()
+        List<Debt> debts = BalanceCalculator.calculate(paid, repayments);
+        if (group.isSimplifyDebts()) {
+            debts = DebtSimplifier.simplify(debts);
+        }
+        return debts.stream()
                 .map(debt -> new BalanceView(names.get(debt.debtorId()), names.get(debt.creditorId()), debt.amount()))
                 .toList();
     }

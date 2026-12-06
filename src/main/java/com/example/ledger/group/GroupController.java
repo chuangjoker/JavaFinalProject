@@ -66,6 +66,12 @@ public class GroupController {
         return "group-detail";
     }
 
+    @PostMapping("/groups/{id}/simplify-debts")
+    public String simplifyDebts(@CurrentUser User me, @PathVariable Long id, @RequestParam boolean enabled) {
+        groupService.setSimplifyDebts(me, id, enabled);
+        return "redirect:/groups/" + id;
+    }
+
     private String listView(User me, Model model) {
         model.addAttribute("groups", groupService.listFor(me));
         return "groups";
