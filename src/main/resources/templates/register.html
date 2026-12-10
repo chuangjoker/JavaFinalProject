@@ -1,33 +1,34 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>註冊 - 個人記帳與分帳</title>
+    <title th:text="#{register.title} + ' - ' + #{app.name}">註冊 - 個人記帳與分帳</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-5" style="max-width: 420px;">
-    <h1 class="h3 mb-4">註冊</h1>
+    <div class="text-end mb-2"><span th:replace="~{fragments :: lang}"></span></div>
+    <h1 class="h3 mb-4" th:text="#{register.title}">註冊</h1>
     <form method="post" th:action="@{/register}" th:object="${form}">
         <div class="mb-3">
-            <label class="form-label" for="displayName">顯示名稱</label>
+            <label class="form-label" for="displayName" th:text="#{field.displayName}">顯示名稱</label>
             <input class="form-control" id="displayName" th:field="*{displayName}" required>
             <div class="text-danger small" th:errors="*{displayName}"></div>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="email">Email</label>
+            <label class="form-label" for="email" th:text="#{field.email}">Email</label>
             <input class="form-control" id="email" type="email" th:field="*{email}" required>
             <div class="text-danger small" th:errors="*{email}"></div>
         </div>
         <div class="mb-3">
-            <label class="form-label" for="password">密碼(至少 8 個字元)</label>
+            <label class="form-label" for="password" th:text="#{register.passwordLabel}">密碼(至少 8 個字元)</label>
             <input class="form-control" id="password" type="password" th:field="*{password}" required>
             <div class="text-danger small" th:errors="*{password}"></div>
         </div>
-        <button class="btn btn-primary w-100" type="submit">註冊</button>
+        <button class="btn btn-primary w-100" type="submit" th:text="#{register.title}">註冊</button>
     </form>
-    <p class="mt-3 text-center">已有帳號?<a th:href="@{/login}">登入</a></p>
+    <p class="mt-3 text-center"><span th:text="#{register.haveAccount}">已有帳號?</span> <a th:href="@{/login}" th:text="#{login.title}">登入</a></p>
 </main>
 </body>
 </html>

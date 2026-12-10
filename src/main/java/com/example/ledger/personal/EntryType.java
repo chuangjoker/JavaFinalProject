@@ -1,16 +1,10 @@
 package com.example.ledger.personal;
 
+/** The name shown to people comes from the message bundle under {@link #getMessageKey()}. */
 public enum EntryType {
-    INCOME("收入"),
-    EXPENSE("支出");
+    INCOME, EXPENSE;
 
-    private final String label;
-
-    EntryType(String label) {
-        this.label = label;
-    }
-
-    public String getLabel() {
-        return label;
+    public String getMessageKey() {
+        return "entryType." + name();
     }
 }

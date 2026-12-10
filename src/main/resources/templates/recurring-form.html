@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>固定支出 - 個人記帳與分帳</title>
+    <title th:text="#{recurring.title} + ' - ' + #{app.name}">x</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-4" style="max-width: 720px;">
-    <a th:href="@{/groups/{id}/recurring(id=${group.id})}">&larr; 返回固定支出</a>
-    <h1 class="h3 my-3" th:text="${templateId == null} ? '新增固定支出' : '編輯固定支出'">新增固定支出</h1>
+    <div class="d-flex justify-content-between"><a th:href="@{/groups/{id}/recurring(id=${group.id})}">&larr; <span th:text="#{recurring.backTo}">返回固定支出</span></a> <span th:replace="~{fragments :: lang}"></span></div>
+    <h1 class="h3 my-3" th:text="${templateId == null} ? #{recurring.add} : #{recurring.edit}">新增固定支出</h1>
 
     <form method="post" th:object="${form}"
           th:action="${templateId == null} ? @{/groups/{g}/recurring(g=${group.id})} : @{/groups/{g}/recurring/{t}(g=${group.id},t=${templateId})}">
@@ -19,41 +19,41 @@
 
         <div class="row g-3 mb-3">
             <div class="col-md-6">
-                <label class="form-label" for="description">說明</label>
-                <input class="form-control" id="description" th:field="*{description}" placeholder="例如:房租">
+                <label class="form-label" for="description" th:text="#{field.description}">說明</label>
+                <input class="form-control" id="description" th:field="*{description}" th:placeholder="#{recurring.descPlaceholder}">
                 <div class="text-danger small" th:errors="*{description}"></div>
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="dayOfMonth">每月幾號</label>
+                <label class="form-label" for="dayOfMonth" th:text="#{recurring.day}">每月幾號</label>
                 <input class="form-control" id="dayOfMonth" th:field="*{dayOfMonth}" inputmode="numeric">
                 <div class="text-danger small" th:errors="*{dayOfMonth}"></div>
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="date">開始日期</label>
+                <label class="form-label" for="date" th:text="#{recurring.startDate}">開始日期</label>
                 <input class="form-control" id="date" type="date" th:field="*{date}">
                 <div class="text-danger small" th:errors="*{date}"></div>
             </div>
             <div class="col-md-4">
-                <label class="form-label" for="amount">金額(元)</label>
+                <label class="form-label" for="amount" th:text="#{field.amountYuan}">金額(元)</label>
                 <input class="form-control" id="amount" th:field="*{amount}" inputmode="numeric">
                 <div class="text-danger small" th:errors="*{amount}"></div>
             </div>
             <div class="col-md-4">
-                <label class="form-label" for="payerId">誰先付款</label>
+                <label class="form-label" for="payerId" th:text="#{expense.payer}">誰先付款</label>
                 <select class="form-select" id="payerId" th:field="*{payerId}">
                     <option th:each="m : ${group.members}" th:value="${m.id}" th:text="${m.displayName}"></option>
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label" for="splitType">分攤方式</label>
+                <label class="form-label" for="splitType" th:text="#{expense.splitType}">分攤方式</label>
                 <select class="form-select" id="splitType" th:field="*{splitType}">
-                    <option th:each="t : ${splitTypes}" th:value="${t}" th:text="${t.label}"></option>
+                    <option th:each="t : ${splitTypes}" th:value="${t}" th:text="#{${t.messageKey}}"></option>
                 </select>
             </div>
         </div>
 
         <div th:replace="~{fragments :: participants}"></div>
-        <button class="btn btn-primary" type="submit">儲存</button>
+        <button class="btn btn-primary" type="submit" th:text="#{common.save}">儲存</button>
     </form>
 </main>
 </body>

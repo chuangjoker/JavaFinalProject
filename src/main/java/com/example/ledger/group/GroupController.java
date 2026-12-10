@@ -51,7 +51,7 @@ public class GroupController {
             return "redirect:/groups/" + group.getId();
         } catch (InvalidInviteCodeException e) {
             model.addAttribute("form", new GroupForm());
-            model.addAttribute("joinError", "邀請碼無效");
+            model.addAttribute("joinError", "error.invite.invalid");
             return listView(me, model);
         }
     }

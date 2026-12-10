@@ -1,71 +1,71 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>個人帳目 - 個人記帳與分帳</title>
+    <title th:text="#{nav.entries} + ' - ' + #{app.name}">x</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-4" style="max-width: 860px;">
-    <a th:href="@{/}">&larr; 首頁</a>
-    <h1 class="h3 my-3">個人帳目</h1>
+    <div class="d-flex justify-content-between"><a th:href="@{/}">&larr; <span th:text="#{common.home}">首頁</span></a> <span th:replace="~{fragments :: lang}"></span></div>
+    <h1 class="h3 my-3" th:text="#{nav.entries}">個人帳目</h1>
 
     <div class="alert alert-warning" th:if="${#lists.isEmpty(categories)}">
-        請先到 <a th:href="@{/categories}">分類管理</a> 建立至少一個分類。
+        <span th:text="#{entries.needCategory.before}">請先到</span><a th:href="@{/categories}" th:text="#{nav.categories}">分類管理</a><span th:text="#{entries.needCategory.after}">建立至少一個分類。</span>
     </div>
 
     <form class="row g-2 mb-4" method="post" th:action="@{/entries}" th:object="${form}">
         <div class="col-6 col-md-3">
-            <label class="form-label" for="date">日期</label>
+            <label class="form-label" for="date" th:text="#{field.date}">日期</label>
             <input class="form-control" id="date" type="date" th:field="*{date}">
             <div class="text-danger small" th:errors="*{date}"></div>
         </div>
         <div class="col-6 col-md-2">
-            <label class="form-label" for="type">類型</label>
+            <label class="form-label" for="type" th:text="#{field.type}">類型</label>
             <select class="form-select" id="type" th:field="*{type}">
-                <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"></option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="#{${t.messageKey}}"></option>
             </select>
         </div>
         <div class="col-6 col-md-2">
-            <label class="form-label" for="amount">金額(元)</label>
+            <label class="form-label" for="amount" th:text="#{field.amountYuan}">金額(元)</label>
             <input class="form-control" id="amount" th:field="*{amount}" inputmode="numeric">
             <div class="text-danger small" th:errors="*{amount}"></div>
         </div>
         <div class="col-6 col-md-2">
-            <label class="form-label" for="categoryId">分類</label>
+            <label class="form-label" for="categoryId" th:text="#{field.category}">分類</label>
             <select class="form-select" id="categoryId" th:field="*{categoryId}">
                 <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
             </select>
         </div>
         <div class="col-12 col-md-3">
-            <label class="form-label" for="note">備註</label>
+            <label class="form-label" for="note" th:text="#{field.note}">備註</label>
             <input class="form-control" id="note" th:field="*{note}">
         </div>
         <div class="col-12">
-            <button class="btn btn-primary" type="submit">新增帳目</button>
+            <button class="btn btn-primary" type="submit" th:text="#{entries.add}">新增帳目</button>
         </div>
     </form>
 
     <table class="table align-middle">
         <thead>
-        <tr><th>日期</th><th>類型</th><th class="text-end">金額</th><th>分類</th><th>備註</th><th></th></tr>
+        <tr><th th:text="#{field.date}">日期</th><th th:text="#{field.type}">類型</th><th class="text-end" th:text="#{field.amount}">金額</th><th th:text="#{field.category}">分類</th><th th:text="#{field.note}">備註</th><th></th></tr>
         </thead>
         <tbody>
         <tr th:each="entry : ${entries}">
             <td th:text="${entry.date}"></td>
-            <td th:text="${entry.type.label}"></td>
+            <td th:text="#{${entry.type.messageKey}}"></td>
             <td class="text-end" th:text="${entry.amount}"></td>
             <td th:text="${entry.category.name}"></td>
             <td th:text="${entry.note}"></td>
             <td class="text-nowrap">
-                <a class="btn btn-sm btn-outline-secondary" th:href="@{/entries/{id}/edit(id=${entry.id})}">編輯</a>
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/entries/{id}/edit(id=${entry.id})}" th:text="#{common.edit}">編輯</a>
                 <form class="d-inline" method="post" th:action="@{/entries/{id}/delete(id=${entry.id})}">
-                    <button class="btn btn-sm btn-outline-danger" type="submit">刪除</button>
+                    <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{common.delete}">刪除</button>
                 </form>
             </td>
         </tr>
-        <tr th:if="${#lists.isEmpty(entries)}"><td colspan="6" class="text-muted">還沒有帳目</td></tr>
+        <tr th:if="${#lists.isEmpty(entries)}"><td colspan="6" class="text-muted" th:text="#{entries.empty}">還沒有帳目</td></tr>
         </tbody>
     </table>
 </main>

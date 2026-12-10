@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class GroupForm {
 
-    @NotBlank(message = "請輸入群組名稱")
+    @NotBlank(message = "{validation.groupName.required}")
     private String name;
 
     private boolean household;

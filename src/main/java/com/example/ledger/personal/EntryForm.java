@@ -7,17 +7,17 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 public class EntryForm {
 
-    @NotNull(message = "請選擇日期")
+    @NotNull(message = "{validation.date.required}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate date = LocalDate.now();
 
     private EntryType type = EntryType.EXPENSE;
 
-    @NotNull(message = "金額必須是正整數")
-    @Positive(message = "金額必須是正整數")
+    @NotNull(message = "{validation.amount.positive}")
+    @Positive(message = "{validation.amount.positive}")
     private Long amount;
 
-    @NotNull(message = "請選擇分類")
+    @NotNull(message = "{validation.category.required}")
     private Long categoryId;
 
     private String note;

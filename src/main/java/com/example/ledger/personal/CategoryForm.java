@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class CategoryForm {
 
-    @NotBlank(message = "請輸入分類名稱")
+    @NotBlank(message = "{validation.categoryName.required}")
     private String name;
 
     public String getName() {

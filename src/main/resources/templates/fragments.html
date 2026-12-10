@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <body>
+<!-- Language links; they send the reader back to the page they were on. -->
+<span th:fragment="lang" class="small text-nowrap">
+    <a th:href="@{/language(lang='zh')}" th:classappend="${#locale.language != 'en'} ? 'fw-bold text-decoration-none'">中文</a>
+    <span class="text-muted">|</span>
+    <a th:href="@{/language(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'fw-bold text-decoration-none'">English</a>
+</span>
+
 <!-- Needs `group` (with members) and `form` (a SplitForm) in the model. -->
 <div th:fragment="participants">
-        <h2 class="h6">分攤給誰</h2>
-        <p class="text-muted small">平均分攤不用填數值;「指定金額」填每人的金額;「百分比」填每人的百分比(總和 100)。</p>
+        <h2 class="h6" th:text="#{participants.title}">分攤給誰</h2>
+        <p class="text-muted small" th:text="#{participants.hint}">提示</p>
         <table class="table align-middle">
-            <thead><tr><th style="width: 3rem;"></th><th>成員</th><th style="width: 9rem;">金額或百分比</th></tr></thead>
+            <thead><tr><th style="width: 3rem;"></th><th th:text="#{participants.member}">成員</th><th style="width: 9rem;" th:text="#{participants.value}">金額或百分比</th></tr></thead>
             <tbody>
             <tr th:each="m : ${group.members}">
                 <td><input class="form-check-input" type="checkbox" name="participantIds" th:value="${m.id}"

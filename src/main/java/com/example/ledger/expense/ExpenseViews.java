@@ -12,6 +12,6 @@ public final class ExpenseViews {
     }
 
     public record ExpenseView(long id, String description, LocalDate date, long totalAmount, String payerName,
-                              String splitLabel, List<ShareView> shares, boolean canEdit) {
+                              String splitKey, List<ShareView> shares, boolean canEdit) {
     }
 }

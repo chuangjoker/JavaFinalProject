@@ -15,7 +15,7 @@ public final class SplitSupport {
         return group.getMembers().stream()
                 .filter(member -> member.getId().equals(userId))
                 .findFirst()
-                .orElseThrow(() -> new InvalidSplitException("付款人與分攤者必須是群組成員"));
+                .orElseThrow(() -> new InvalidSplitException("error.split.members"));
     }
 
     /** 600.00 becomes 600 and 33.50 becomes 33.5, never the scientific form 6E+2. */

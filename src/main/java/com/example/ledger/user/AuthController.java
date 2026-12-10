@@ -36,7 +36,7 @@ public class AuthController {
         try {
             userService.register(form);
         } catch (DuplicateEmailException e) {
-            result.rejectValue("email", "duplicate", "此 Email 已被註冊");
+            result.rejectValue("email", "error.email.duplicate", "error.email.duplicate");
             return "register";
         }
         return "redirect:/login";

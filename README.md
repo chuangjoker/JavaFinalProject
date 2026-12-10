@@ -43,13 +43,18 @@ Java 21、Spring Boot 4.2、Maven、Spring Data JPA、Spring Security、Thymelea
 
 ### 示範模式(展示用)
 
-用獨立的資料庫檔案(`data/demo`)預先建好示範資料,**不會動到你自己的 `data/ledger`**:
+預先建好示範資料,存在獨立的資料庫檔案,**不會動到你自己的 `data/ledger`**。示範資料有英文和中文兩種,各用自己的檔案:
 
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
-```
+| 指令 | 示範資料與介面 | 資料庫檔案 |
+|---|---|---|
+| `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo` | **英文**(群組 Road Trip、Our Home) | `data/demo-en` |
+| `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo-zh` | 繁體中文(群組 旅行團、我們的家) | `data/demo-zh` |
 
-IntelliJ 內則在執行設定的 Active profiles 欄位填入 `demo`。想重置示範資料,停掉應用後刪除 `data/demo*` 檔案即可。
+IntelliJ 內則在執行設定的 Active profiles 欄位填入 `demo` 或 `demo-zh`。想重置示範資料,停掉應用後刪除對應的資料庫檔案(`data/demo-en*` 或 `data/demo-zh*`)即可。同一時間只能啟動一個示範模式。
+
+### 語言(中文 / English)
+
+介面有繁體中文(預設)和英文兩種。每個頁面右上角都有「中文 | English」連結,選擇會記在瀏覽器的 cookie 裡,登入、登出後仍然保留。示範模式的資料是建立時就決定語言的,切換介面不會翻譯資料;使用者自己輸入的資料(分類、備註等)也不會被翻譯。
 
 | 帳號 | 密碼 | 說明 |
 |---|---|---|

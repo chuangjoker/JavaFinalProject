@@ -21,20 +21,26 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.util.StringUtils;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 /**
  * Fills an empty demo database with a realistic story, going through the same services the pages use.
- * Only active with the "demo" profile, because it creates accounts with a published password.
+ * Only active with the "demo" (English) or "demo-zh" (Chinese) profile, because it creates accounts with a published password.
+ * The story is told in the language of {@code ledger.language}.
  */
 @Component
-@Profile("demo")
+@Profile({"demo", "demo-zh"})
 public class DemoDataLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
@@ -49,10 +55,13 @@ public class DemoDataLoader implements ApplicationRunner {
     private final BalanceService balances;
     private final RecurringExpenseService recurring;
     private final Clock clock;
+    private final MessageSource text;
+    private final Locale language;
 
     public DemoDataLoader(UserService userService, UserRepository users, CategoryService categories,
                           PersonalEntryService entries, GroupService groups, SharedExpenseService expenses,
-                          BalanceService balances, RecurringExpenseService recurring, Clock clock) {
+                          BalanceService balances, RecurringExpenseService recurring, Clock clock,
+                          @Value("${ledger.language:zh-TW}") String language) {
         this.userService = userService;
         this.users = users;
         this.categories = categories;
@@ -62,6 +71,16 @@ public class DemoDataLoader implements ApplicationRunner {
         this.balances = balances;
         this.recurring = recurring;
         this.clock = clock;
+        this.language = StringUtils.parseLocale(language);
+        ResourceBundleMessageSource bundle = new ResourceBundleMessageSource();
+        bundle.setBasename("demo-data");
+        bundle.setDefaultEncoding("UTF-8");
+        bundle.setFallbackToSystemLocale(false);
+        this.text = bundle;
+    }
+
+    private String t(String key) {
+        return text.getMessage(key, null, language);
     }
 
     @Override
@@ -93,20 +112,20 @@ public class DemoDataLoader implements ApplicationRunner {
     }
 
     private void addAlicesPersonalEntries(User alice, LocalDate monthStart) {
-        Category salary = categories.create(alice, "薪水");
-        Category food = categories.create(alice, "餐飲");
-        Category transport = categories.create(alice, "交通");
-        Category fun = categories.create(alice, "娛樂");
+        Category salary = categories.create(alice, t("category.salary"));
+        Category food = categories.create(alice, t("category.food"));
+        Category transport = categories.create(alice, t("category.transport"));
+        Category fun = categories.create(alice, t("category.fun"));
         LocalDate lastMonth = monthStart.minusMonths(1);
 
-        entry(alice, monthStart, EntryType.INCOME, 50000, salary, "月薪");
-        entry(alice, monthStart, EntryType.EXPENSE, 120, food, "午餐便當");
-        entry(alice, monthStart, EntryType.EXPENSE, 85, food, "早餐");
-        entry(alice, monthStart, EntryType.EXPENSE, 70, transport, "捷運");
-        entry(alice, monthStart, EntryType.EXPENSE, 500, fun, "電影");
-        entry(alice, lastMonth, EntryType.INCOME, 50000, salary, "月薪");
-        entry(alice, lastMonth, EntryType.EXPENSE, 260, food, "聚餐");
-        entry(alice, lastMonth, EntryType.EXPENSE, 140, transport, "計程車");
+        entry(alice, monthStart, EntryType.INCOME, 50000, salary, t("note.salary"));
+        entry(alice, monthStart, EntryType.EXPENSE, 120, food, t("note.lunch"));
+        entry(alice, monthStart, EntryType.EXPENSE, 85, food, t("note.breakfast"));
+        entry(alice, monthStart, EntryType.EXPENSE, 70, transport, t("note.metro"));
+        entry(alice, monthStart, EntryType.EXPENSE, 500, fun, t("note.movie"));
+        entry(alice, lastMonth, EntryType.INCOME, 50000, salary, t("note.salary"));
+        entry(alice, lastMonth, EntryType.EXPENSE, 260, food, t("note.dinnerOut"));
+        entry(alice, lastMonth, EntryType.EXPENSE, 140, transport, t("note.taxi"));
     }
 
     private void entry(User owner, LocalDate date, EntryType type, long amount, Category category, String note) {
@@ -121,37 +140,37 @@ public class DemoDataLoader implements ApplicationRunner {
 
     /** One group with all three split types, a leftover unit and a partial repayment. */
     private void addTravelGroup(User alice, User bob, User carol, LocalDate date) {
-        ExpenseGroup group = groups.create(alice, "旅行團", false);
+        ExpenseGroup group = groups.create(alice, t("group.travel"), false);
         groups.join(bob, group.getInviteCode());
         groups.join(carol, group.getInviteCode());
         Long id = group.getId();
         List<Long> everyone = List.of(alice.getId(), bob.getId(), carol.getId());
 
-        expenses.create(alice, id, split("民宿", date, 6000, alice, SplitType.EQUAL, everyone, Map.of()));
-        expenses.create(bob, id, split("晚餐", date, 1800, bob, SplitType.EXACT, everyone, Map.of(
+        expenses.create(alice, id, split(t("expense.lodging"), date, 6000, alice, SplitType.EQUAL, everyone, Map.of()));
+        expenses.create(bob, id, split(t("expense.dinner"), date, 1800, bob, SplitType.EXACT, everyone, Map.of(
                 alice.getId(), BigDecimal.valueOf(800),
                 bob.getId(), BigDecimal.valueOf(600),
                 carol.getId(), BigDecimal.valueOf(400))));
-        expenses.create(carol, id, split("租車", date, 3000, carol, SplitType.PERCENTAGE, everyone, Map.of(
+        expenses.create(carol, id, split(t("expense.carRental"), date, 3000, carol, SplitType.PERCENTAGE, everyone, Map.of(
                 alice.getId(), BigDecimal.valueOf(50),
                 bob.getId(), BigDecimal.valueOf(30),
                 carol.getId(), BigDecimal.valueOf(20))));
         // 100 does not divide by 3, so someone pays the leftover unit (34 / 33 / 33).
-        expenses.create(alice, id, split("路邊攤", date, 100, alice, SplitType.EQUAL, everyone, Map.of()));
+        expenses.create(alice, id, split(t("expense.streetFood"), date, 100, alice, SplitType.EQUAL, everyone, Map.of()));
 
         balances.settle(bob, id, alice.getId(), "500");
     }
 
     /** A household group whose monthly rent and internet bill were already due when the demo was set up. */
     private void addHousehold(User alice, User bob, LocalDate monthStart) {
-        ExpenseGroup home = groups.create(alice, "我們的家", true);
+        ExpenseGroup home = groups.create(alice, t("group.home"), true);
         groups.join(bob, home.getInviteCode());
         List<Long> both = List.of(alice.getId(), bob.getId());
 
         recurring.create(alice, home.getId(),
-                template("房租", monthStart.minusMonths(3), 5, 15000, alice, both));
+                template(t("recurring.rent"), monthStart.minusMonths(3), 5, 15000, alice, both));
         recurring.create(bob, home.getId(),
-                template("網路費", monthStart.minusMonths(2), 15, 800, bob, both));
+                template(t("recurring.internet"), monthStart.minusMonths(2), 15, 800, bob, both));
     }
 
     private static SplitForm split(String description, LocalDate date, long amount, User payer, SplitType type,

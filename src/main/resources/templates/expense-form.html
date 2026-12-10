@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>分帳 - 個人記帳與分帳</title>
+    <title th:text="#{expense.add} + ' - ' + #{app.name}">x</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-4" style="max-width: 720px;">
-    <a th:href="@{/groups/{id}(id=${group.id})}">&larr; 返回 <span th:text="${group.name}">群組</span></a>
-    <h1 class="h3 my-3" th:text="${expenseId == null} ? '新增分帳' : '編輯分帳'">新增分帳</h1>
+    <div class="d-flex justify-content-between"><a th:href="@{/groups/{id}(id=${group.id})}">&larr; <span th:text="#{common.backTo(${group.name})}">返回群組</span></a> <span th:replace="~{fragments :: lang}"></span></div>
+    <h1 class="h3 my-3" th:text="${expenseId == null} ? #{expense.add} : #{expense.edit}">新增分帳</h1>
 
     <form method="post" th:object="${form}"
           th:action="${expenseId == null} ? @{/groups/{g}/expenses(g=${group.id})} : @{/groups/{g}/expenses/{e}(g=${group.id},e=${expenseId})}">
@@ -19,36 +19,36 @@
 
         <div class="row g-3 mb-3">
             <div class="col-md-6">
-                <label class="form-label" for="description">說明</label>
-                <input class="form-control" id="description" th:field="*{description}" placeholder="例如:晚餐">
+                <label class="form-label" for="description" th:text="#{field.description}">說明</label>
+                <input class="form-control" id="description" th:field="*{description}" th:placeholder="#{expense.descPlaceholder}">
                 <div class="text-danger small" th:errors="*{description}"></div>
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="date">日期</label>
+                <label class="form-label" for="date" th:text="#{field.date}">日期</label>
                 <input class="form-control" id="date" type="date" th:field="*{date}">
                 <div class="text-danger small" th:errors="*{date}"></div>
             </div>
             <div class="col-md-3">
-                <label class="form-label" for="amount">總金額(元)</label>
+                <label class="form-label" for="amount" th:text="#{expense.totalAmount}">總金額(元)</label>
                 <input class="form-control" id="amount" th:field="*{amount}" inputmode="numeric">
                 <div class="text-danger small" th:errors="*{amount}"></div>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="payerId">誰先付款</label>
+                <label class="form-label" for="payerId" th:text="#{expense.payer}">誰先付款</label>
                 <select class="form-select" id="payerId" th:field="*{payerId}">
                     <option th:each="m : ${group.members}" th:value="${m.id}" th:text="${m.displayName}"></option>
                 </select>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="splitType">分攤方式</label>
+                <label class="form-label" for="splitType" th:text="#{expense.splitType}">分攤方式</label>
                 <select class="form-select" id="splitType" th:field="*{splitType}">
-                    <option th:each="t : ${splitTypes}" th:value="${t}" th:text="${t.label}"></option>
+                    <option th:each="t : ${splitTypes}" th:value="${t}" th:text="#{${t.messageKey}}"></option>
                 </select>
             </div>
         </div>
 
         <div th:replace="~{fragments :: participants}"></div>
-        <button class="btn btn-primary" type="submit">儲存</button>
+        <button class="btn btn-primary" type="submit" th:text="#{common.save}">儲存</button>
     </form>
 </main>
 </body>

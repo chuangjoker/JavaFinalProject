@@ -14,18 +14,18 @@ import org.springframework.format.annotation.DateTimeFormat;
 /** The fields every shared expense (and every recurring expense) needs to describe how it is split. */
 public class SplitForm {
 
-    @NotBlank(message = "請輸入說明")
+    @NotBlank(message = "{validation.description.required}")
     private String description;
 
-    @NotNull(message = "請選擇日期")
+    @NotNull(message = "{validation.date.required}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate date = LocalDate.now();
 
-    @NotNull(message = "金額必須是正整數")
-    @Positive(message = "金額必須是正整數")
+    @NotNull(message = "{validation.amount.positive}")
+    @Positive(message = "{validation.amount.positive}")
     private Long amount;
 
-    @NotNull(message = "請選擇付款人")
+    @NotNull(message = "{validation.payer.required}")
     private Long payerId;
 
     @NotNull

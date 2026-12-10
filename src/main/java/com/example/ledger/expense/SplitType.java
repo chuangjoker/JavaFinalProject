@@ -1,17 +1,10 @@
 package com.example.ledger.expense;
 
+/** The name shown to people comes from the message bundle under {@link #getMessageKey()}. */
 public enum SplitType {
-    EQUAL("平均分攤"),
-    EXACT("指定金額"),
-    PERCENTAGE("百分比");
+    EQUAL, EXACT, PERCENTAGE;
 
-    private final String label;
-
-    SplitType(String label) {
-        this.label = label;
-    }
-
-    public String getLabel() {
-        return label;
+    public String getMessageKey() {
+        return "splitType." + name();
     }
 }

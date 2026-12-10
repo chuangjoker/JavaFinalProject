@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Starts the app with the demo profile (on an in-memory database) and checks what a presenter would see. */
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles("demo")
+@ActiveProfiles("demo-zh")
 @TestPropertySource(properties = "spring.datasource.url=jdbc:h2:mem:demo;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 class DemoDataTests {
 

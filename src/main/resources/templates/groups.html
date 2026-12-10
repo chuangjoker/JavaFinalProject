@@ -1,46 +1,46 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>我的群組 - 個人記帳與分帳</title>
+    <title th:text="#{nav.groups} + ' - ' + #{app.name}">x</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-4" style="max-width: 720px;">
-    <a th:href="@{/}">&larr; 首頁</a>
-    <h1 class="h3 my-3">我的群組</h1>
+    <div class="d-flex justify-content-between"><a th:href="@{/}">&larr; <span th:text="#{common.home}">首頁</span></a> <span th:replace="~{fragments :: lang}"></span></div>
+    <h1 class="h3 my-3" th:text="#{nav.groups}">我的群組</h1>
 
     <ul class="list-group mb-4">
         <li class="list-group-item d-flex justify-content-between align-items-center" th:each="g : ${groups}">
             <a th:href="@{/groups/{id}(id=${g.id})}" th:text="${g.name}">群組</a>
             <span>
-                <span class="badge text-bg-info" th:if="${g.household}">家庭帳</span>
-                <span class="text-muted small" th:text="${g.memberCount} + ' 人'"></span>
+                <span class="badge text-bg-info" th:if="${g.household}" th:text="#{group.household}">家庭帳</span>
+                <span class="text-muted small" th:text="#{groups.memberCount(${g.memberCount})}"></span>
             </span>
         </li>
-        <li class="list-group-item text-muted" th:if="${#lists.isEmpty(groups)}">還沒有加入任何群組</li>
+        <li class="list-group-item text-muted" th:if="${#lists.isEmpty(groups)}" th:text="#{groups.empty}">還沒有加入任何群組</li>
     </ul>
 
     <div class="row g-4">
         <div class="col-md-6">
-            <h2 class="h5">建立群組</h2>
+            <h2 class="h5" th:text="#{groups.create}">建立群組</h2>
             <form method="post" th:action="@{/groups}" th:object="${form}">
-                <input class="form-control mb-1" th:field="*{name}" placeholder="群組名稱,例如:室友">
+                <input class="form-control mb-1" th:field="*{name}" th:placeholder="#{groups.namePlaceholder}">
                 <div class="text-danger small mb-2" th:errors="*{name}"></div>
                 <div class="form-check mb-2">
                     <input class="form-check-input" type="checkbox" id="household" th:field="*{household}">
-                    <label class="form-check-label" for="household">這是家庭帳(可設定每月固定支出)</label>
+                    <label class="form-check-label" for="household" th:text="#{groups.household.label}">這是家庭帳</label>
                 </div>
-                <button class="btn btn-primary" type="submit">建立</button>
+                <button class="btn btn-primary" type="submit" th:text="#{common.create}">建立</button>
             </form>
         </div>
         <div class="col-md-6">
-            <h2 class="h5">用邀請碼加入</h2>
+            <h2 class="h5" th:text="#{groups.joinTitle}">用邀請碼加入</h2>
             <form method="post" th:action="@{/groups/join}">
-                <input class="form-control mb-2" name="code" placeholder="輸入邀請碼" required>
-                <div class="text-danger small mb-2" th:if="${joinError}" th:text="${joinError}"></div>
-                <button class="btn btn-outline-primary" type="submit">加入</button>
+                <input class="form-control mb-2" name="code" th:placeholder="#{groups.codePlaceholder}" required>
+                <div class="text-danger small mb-2" th:if="${joinError}" th:text="#{${joinError}}"></div>
+                <button class="btn btn-outline-primary" type="submit" th:text="#{common.join}">加入</button>
             </form>
         </div>
     </div>

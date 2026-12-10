@@ -10,6 +10,11 @@ public record MonthlyReport(YearMonth month, List<CategoryTotal> rows, long tota
         return rows.stream().filter(row -> row.expense() > 0).toList();
     }
 
+    /** Names for the pie chart slices, with the shared-expenses row called {@code sharedLabel}. */
+    public List<String> expenseLabels(String sharedLabel) {
+        return expenseRows().stream().map(row -> row.isShared() ? sharedLabel : row.categoryName()).toList();
+    }
+
     public long net() {
         return totalIncome - totalExpense;
     }

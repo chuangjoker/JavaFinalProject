@@ -19,8 +19,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class SharedExpenseService {
 
-    private static final String SPLIT_HINT = "分攤設定不正確:指定金額的總和必須等於總金額,"
-            + "百分比的總和必須是 100,且每位分攤者都要填寫數值";
+    /** Message key; the controller translates it for the reader's language. */
+    private static final String SPLIT_HINT = "error.split.invalid";
 
     private final SharedExpenseRepository expenses;
     private final GroupService groupService;
@@ -73,7 +73,7 @@ public class SharedExpenseService {
         return expenses.findByGroupOrderByDateDescIdDesc(group).stream()
                 .map(expense -> new ExpenseView(expense.getId(), expense.getDescription(), expense.getDate(),
                         expense.getTotalAmount(), expense.getPayer().getDisplayName(),
-                        expense.getSplitType().getLabel(),
+                        expense.getSplitType().getMessageKey(),
                         expense.getShares().stream()
                                 .map(share -> new ShareView(share.getMember().getDisplayName(), share.getAmount()))
                                 .toList(),

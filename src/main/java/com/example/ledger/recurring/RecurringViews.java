@@ -9,7 +9,7 @@ public final class RecurringViews {
     }
 
     public record RecurringView(long id, String description, long totalAmount, int dayOfMonth, String payerName,
-                                String splitLabel, List<String> participantNames, LocalDate startDate,
+                                String splitKey, List<String> participantNames, LocalDate startDate,
                                 boolean canEdit) {
     }
 }

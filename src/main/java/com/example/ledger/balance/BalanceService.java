@@ -69,9 +69,9 @@ public class BalanceService {
         User to = group.getMembers().stream()
                 .filter(member -> member.getId().equals(toId))
                 .findFirst()
-                .orElseThrow(() -> new InvalidSettlementException("收款人必須是群組成員"));
+                .orElseThrow(() -> new InvalidSettlementException("error.settlement.payee"));
         if (to.getId().equals(me.getId())) {
-            throw new InvalidSettlementException("不能還款給自己");
+            throw new InvalidSettlementException("error.settlement.self");
         }
         settlements.save(new Settlement(group, groupService.managed(me), to, amount, LocalDate.now()));
     }
@@ -85,6 +85,6 @@ public class BalanceService {
         } catch (NumberFormatException ignored) {
             // fall through to the shared error below
         }
-        throw new InvalidSettlementException("還款金額必須是正整數");
+        throw new InvalidSettlementException("error.settlement.amount");
     }
 }

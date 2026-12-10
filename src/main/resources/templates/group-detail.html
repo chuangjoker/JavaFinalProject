@@ -1,84 +1,84 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${group.name} + ' - 個人記帳與分帳'">群組</title>
+    <title th:text="${group.name} + ' - ' + #{app.name}">群組</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-4" style="max-width: 860px;">
-    <a th:href="@{/groups}">&larr; 我的群組</a>
+    <div class="d-flex justify-content-between"><a th:href="@{/groups}">&larr; <span th:text="#{nav.groups}">我的群組</span></a> <span th:replace="~{fragments :: lang}"></span></div>
     <h1 class="h3 my-3">
         <span th:text="${group.name}">群組</span>
-        <span class="badge text-bg-info fs-6" th:if="${group.household}">家庭帳</span>
+        <span class="badge text-bg-info fs-6" th:if="${group.household}" th:text="#{group.household}">家庭帳</span>
     </h1>
 
     <section class="mb-4">
-        <h2 class="h5">成員</h2>
+        <h2 class="h5" th:text="#{group.members}">成員</h2>
         <ul class="list-inline">
             <li class="list-inline-item badge text-bg-secondary" th:each="m : ${group.members}"
                 th:text="${m.displayName}">成員</li>
         </ul>
         <div class="mb-2" th:if="${group.household}">
-            <a class="btn btn-outline-info btn-sm" th:href="@{/groups/{id}/recurring(id=${group.id})}">管理每月固定支出</a>
+            <a class="btn btn-outline-info btn-sm" th:href="@{/groups/{id}/recurring(id=${group.id})}" th:text="#{group.recurringLink}">管理每月固定支出</a>
         </div>
-        <div class="text-muted small">邀請碼:<code th:text="${group.inviteCode}">CODE</code>(分享給朋友,讓他們加入)</div>
+        <div class="text-muted small"><span th:text="#{group.inviteCode}">邀請碼:</span><code th:text="${group.inviteCode}">CODE</code><span th:text="#{group.inviteHint}">(分享給朋友,讓他們加入)</span></div>
     </section>
 
     <section class="mb-4">
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h5 mb-0">結算狀況</h2>
+            <h2 class="h5 mb-0" th:text="#{group.balances}">結算狀況</h2>
             <form method="post" th:action="@{/groups/{id}/simplify-debts(id=${group.id})}">
                 <input type="hidden" name="enabled" th:value="${!group.simplifyDebts}">
                 <button class="btn btn-sm" type="submit"
                         th:classappend="${group.simplifyDebts} ? 'btn-success' : 'btn-outline-secondary'"
-                        th:text="${group.simplifyDebts} ? '簡化債務:開(點擊關閉)' : '簡化債務:關(點擊開啟)'">簡化債務</button>
+                        th:text="${group.simplifyDebts} ? #{group.simplify.on} : #{group.simplify.off}">簡化債務</button>
             </form>
         </div>
-        <div class="alert alert-danger" th:if="${settleError}" th:text="${settleError}"></div>
+        <div class="alert alert-danger" th:if="${settleError}" th:text="#{${settleError}}"></div>
         <ul class="list-group mb-2">
             <li class="list-group-item d-flex justify-content-between" th:each="b : ${balances}">
-                <span th:text="${b.debtorName} + ' 欠 ' + ${b.creditorName}">A 欠 B</span>
+                <span th:text="#{group.owes(${b.debtorName},${b.creditorName})}">A 欠 B</span>
                 <strong th:text="'NT$ ' + ${b.amount}">NT$ 0</strong>
             </li>
-            <li class="list-group-item text-success" th:if="${#lists.isEmpty(balances)}">已結清</li>
+            <li class="list-group-item text-success" th:if="${#lists.isEmpty(balances)}" th:text="#{group.settled}">已結清</li>
         </ul>
         <form class="row g-2 align-items-end" method="post" th:action="@{/groups/{id}/settlements(id=${group.id})}">
             <div class="col-auto">
-                <label class="form-label small mb-0" for="toId">我還款給</label>
+                <label class="form-label small mb-0" for="toId" th:text="#{group.settleTo}">我還款給</label>
                 <select class="form-select form-select-sm" id="toId" name="toId">
                     <option th:each="m : ${group.members}" th:unless="${m.id == meId}" th:value="${m.id}"
                             th:text="${m.displayName}"></option>
                 </select>
             </div>
             <div class="col-auto">
-                <label class="form-label small mb-0" for="settleAmount">金額(元)</label>
+                <label class="form-label small mb-0" for="settleAmount" th:text="#{field.amountYuan}">金額(元)</label>
                 <input class="form-control form-control-sm" id="settleAmount" name="amount" inputmode="numeric">
             </div>
-            <div class="col-auto"><button class="btn btn-outline-primary btn-sm" type="submit">記錄還款</button></div>
+            <div class="col-auto"><button class="btn btn-outline-primary btn-sm" type="submit" th:text="#{group.settleSubmit}">記錄還款</button></div>
         </form>
         <ul class="small text-muted mt-2 mb-0" th:if="${!#lists.isEmpty(settlements)}">
             <li th:each="s : ${settlements}"
-                th:text="${s.date} + ' ' + ${s.fromName} + ' 還款給 ' + ${s.toName} + ' NT$ ' + ${s.amount}"></li>
+                th:text="#{group.settlementLine(${'' + s.date},${s.fromName},${s.toName},${'' + s.amount})}"></li>
         </ul>
     </section>
 
     <section class="mb-4">
         <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h5 mb-0">分帳紀錄</h2>
-            <a class="btn btn-primary btn-sm" th:href="@{/groups/{id}/expenses/new(id=${group.id})}">新增分帳</a>
+            <h2 class="h5 mb-0" th:text="#{group.expenses}">分帳紀錄</h2>
+            <a class="btn btn-primary btn-sm" th:href="@{/groups/{id}/expenses/new(id=${group.id})}" th:text="#{expense.add}">新增分帳</a>
         </div>
         <div class="card mb-2" th:each="e : ${expenses}">
             <div class="card-body py-2">
                 <div class="d-flex justify-content-between">
                     <div>
                         <strong th:text="${e.description}">說明</strong>
-                        <span class="text-muted small" th:text="${e.date} + ' · ' + ${e.splitLabel}"></span>
+                        <span class="text-muted small" th:text="${e.date} + ' · ' + #{${e.splitKey}}"></span>
                     </div>
                     <div class="text-end">
                         <span th:text="'NT$ ' + ${e.totalAmount}">金額</span>
-                        <span class="text-muted small" th:text="'(' + ${e.payerName} + ' 先付)'"></span>
+                        <span class="text-muted small" th:text="#{common.paidBy(${e.payerName})}"></span>
                     </div>
                 </div>
                 <div class="small text-muted">
@@ -86,15 +86,15 @@
                 </div>
                 <div class="mt-1" th:if="${e.canEdit}">
                     <a class="btn btn-sm btn-outline-secondary"
-                       th:href="@{/groups/{g}/expenses/{x}/edit(g=${group.id},x=${e.id})}">編輯</a>
+                       th:href="@{/groups/{g}/expenses/{x}/edit(g=${group.id},x=${e.id})}" th:text="#{common.edit}">編輯</a>
                     <form class="d-inline" method="post"
                           th:action="@{/groups/{g}/expenses/{x}/delete(g=${group.id},x=${e.id})}">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">刪除</button>
+                        <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{common.delete}">刪除</button>
                     </form>
                 </div>
             </div>
         </div>
-        <div class="text-muted" th:if="${#lists.isEmpty(expenses)}">還沒有分帳紀錄</div>
+        <div class="text-muted" th:if="${#lists.isEmpty(expenses)}" th:text="#{group.expenses.empty}">還沒有分帳紀錄</div>
     </section>
 </main>
 </body>

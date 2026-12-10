@@ -11,7 +11,7 @@ public class RegistrationForm {
     private String email;
 
     @NotBlank
-    @Size(min = 8, message = "密碼至少需要 8 個字元")
+    @Size(min = 8, message = "{validation.password.size}")
     private String password;
 
     @NotBlank

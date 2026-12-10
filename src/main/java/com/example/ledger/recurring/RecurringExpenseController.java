@@ -53,7 +53,7 @@ public class RecurringExpenseController {
                 service.create(me, groupId, form);
                 return "redirect:/groups/" + groupId + "/recurring";
             } catch (InvalidSplitException e) {
-                result.reject("invalidSplit", e.getMessage());
+                result.reject(e.getMessage(), e.getMessage());
             }
         }
         return formView(group, form, null, model);
@@ -74,7 +74,7 @@ public class RecurringExpenseController {
                 service.update(me, groupId, id, form);
                 return "redirect:/groups/" + groupId + "/recurring";
             } catch (InvalidSplitException e) {
-                result.reject("invalidSplit", e.getMessage());
+                result.reject(e.getMessage(), e.getMessage());
             }
         }
         return formView(group, form, id, model);

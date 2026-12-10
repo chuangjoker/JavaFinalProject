@@ -82,7 +82,7 @@ public class RecurringExpenseService {
         ExpenseGroup group = requireHousehold(me, groupId);
         return recurring.findByGroupOrderByIdAsc(group).stream()
                 .map(t -> new RecurringView(t.getId(), t.getDescription(), t.getTotalAmount(), t.getDayOfMonth(),
-                        t.getPayer().getDisplayName(), t.getSplitType().getLabel(),
+                        t.getPayer().getDisplayName(), t.getSplitType().getMessageKey(),
                         t.getParticipants().stream().map(p -> p.getMember().getDisplayName()).toList(),
                         t.getStartDate(), t.canBeChangedBy(me)))
                 .toList();

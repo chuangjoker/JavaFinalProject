@@ -1,59 +1,59 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" xmlns:th="http://www.thymeleaf.org">
+<html th:lang="${#locale.language == 'en'} ? 'en' : 'zh-Hant'" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>月報表 - 個人記帳與分帳</title>
+    <title th:text="#{nav.report} + ' - ' + #{app.name}">x</title>
     <link href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
 <main class="container py-4" style="max-width: 720px;">
-    <a th:href="@{/}">&larr; 首頁</a>
+    <div class="d-flex justify-content-between"><a th:href="@{/}">&larr; <span th:text="#{common.home}">首頁</span></a> <span th:replace="~{fragments :: lang}"></span></div>
     <div class="d-flex justify-content-between align-items-center my-3">
-        <h1 class="h3 mb-0">月報表 <span th:text="${report.month}">2026-12</span></h1>
+        <h1 class="h3 mb-0"><span th:text="#{nav.report}">月報表</span> <span th:text="${report.month}">2026-12</span></h1>
         <span>
-            <a class="btn btn-outline-secondary btn-sm" th:href="@{/reports(month=${previous})}">&laquo; 上個月</a>
-            <a class="btn btn-outline-secondary btn-sm" th:href="@{/reports(month=${next})}">下個月 &raquo;</a>
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/reports(month=${previous})}">&laquo; <span th:text="#{report.previous}">上個月</span></a>
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/reports(month=${next})}"><span th:text="#{report.next}">下個月</span> &raquo;</a>
         </span>
     </div>
 
     <section class="mb-4" th:if="${!#lists.isEmpty(report.expenseRows)}">
-        <h2 class="h5 text-center">支出分類比例</h2>
+        <h2 class="h5 text-center" th:text="#{report.chartTitle}">支出分類比例</h2>
         <div class="mx-auto" style="max-width: 360px;">
-            <canvas id="expenseChart" aria-label="各分類支出比例圓餅圖" role="img"></canvas>
+            <canvas id="expenseChart" th:aria-label="#{report.chartAria}" role="img"></canvas>
         </div>
     </section>
 
     <table class="table">
-        <thead><tr><th>分類</th><th class="text-end">收入</th><th class="text-end">支出</th></tr></thead>
+        <thead><tr><th th:text="#{field.category}">分類</th><th class="text-end" th:text="#{report.income}">收入</th><th class="text-end" th:text="#{report.expense}">支出</th></tr></thead>
         <tbody>
         <tr th:each="row : ${report.rows}">
-            <td th:text="${row.categoryName}">分類</td>
+            <td th:text="${row.shared} ? #{report.split} : ${row.categoryName}">分類</td>
             <td class="text-end" th:text="${row.income}">0</td>
             <td class="text-end" th:text="${row.expense}">0</td>
         </tr>
-        <tr th:if="${#lists.isEmpty(report.rows)}"><td colspan="3" class="text-muted">這個月沒有資料</td></tr>
+        <tr th:if="${#lists.isEmpty(report.rows)}"><td colspan="3" class="text-muted" th:text="#{report.empty}">這個月沒有資料</td></tr>
         </tbody>
         <tfoot>
         <tr class="table-light fw-bold">
-            <td>合計</td>
+            <td th:text="#{report.total}">合計</td>
             <td class="text-end" th:text="${report.totalIncome}">0</td>
             <td class="text-end" th:text="${report.totalExpense}">0</td>
         </tr>
         <tr class="fw-bold">
-            <td>結餘</td>
+            <td th:text="#{report.net}">結餘</td>
             <td class="text-end" colspan="2" th:text="${report.net}">0</td>
         </tr>
         </tfoot>
     </table>
-    <p class="text-muted small">「分帳」是你在群組共同支出中應負擔的份額,不含別人的部分。</p>
+    <p class="text-muted small" th:text="#{report.note}">說明</p>
 </main>
 <script th:if="${!#lists.isEmpty(report.expenseRows)}" src="/webjars/chart.js/4.5.1/dist/chart.umd.min.js"></script>
 <script th:if="${!#lists.isEmpty(report.expenseRows)}" th:inline="javascript">
     new Chart(document.getElementById('expenseChart'), {
         type: 'pie',
         data: {
-            labels: /*[[${report.expenseRows.![categoryName]}]]*/ [],
+            labels: /*[[${report.expenseLabels(#messages.msg('report.split'))}]]*/ [],
             datasets: [{
                 data: /*[[${report.expenseRows.![expense]}]]*/ [],
                 backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14',

@@ -8,9 +8,9 @@ import jakarta.validation.constraints.NotNull;
 /** A split form plus the day of the month; {@code date} means "start date" here. */
 public class RecurringForm extends SplitForm {
 
-    @NotNull(message = "請輸入每月幾號")
-    @Min(value = 1, message = "日期必須在 1 到 31 之間")
-    @Max(value = 31, message = "日期必須在 1 到 31 之間")
+    @NotNull(message = "{validation.day.required}")
+    @Min(value = 1, message = "{validation.day.range}")
+    @Max(value = 31, message = "{validation.day.range}")
     private Integer dayOfMonth = 1;
 
     public Integer getDayOfMonth() {

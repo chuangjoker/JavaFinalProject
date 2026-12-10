@@ -37,7 +37,7 @@ public class CategoryController {
         try {
             categoryService.create(me, form.getName());
         } catch (DuplicateCategoryException e) {
-            result.rejectValue("name", "duplicate", "已有這個分類");
+            result.rejectValue("name", "error.category.duplicate", "error.category.duplicate");
             model.addAttribute("categories", categoryService.listFor(me));
             return "categories";
         }
@@ -49,7 +49,7 @@ public class CategoryController {
         try {
             categoryService.delete(me, id);
         } catch (CategoryInUseException e) {
-            model.addAttribute("deleteError", "這個分類還有 " + e.getEntryCount() + " 筆帳目在使用,無法刪除");
+            model.addAttribute("deleteErrorCount", e.getEntryCount());
             model.addAttribute("categories", categoryService.listFor(me));
             model.addAttribute("form", new CategoryForm());
             return "categories";

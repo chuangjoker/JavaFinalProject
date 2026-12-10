@@ -43,7 +43,7 @@ public class SharedExpenseController {
                 expenseService.create(me, groupId, form);
                 return "redirect:/groups/" + groupId;
             } catch (InvalidSplitException e) {
-                result.reject("invalidSplit", e.getMessage());
+                result.reject(e.getMessage(), e.getMessage());
             }
         }
         return formView(group, form, null, model);
@@ -65,7 +65,7 @@ public class SharedExpenseController {
                 expenseService.update(me, groupId, expenseId, form);
                 return "redirect:/groups/" + groupId;
             } catch (InvalidSplitException e) {
-                result.reject("invalidSplit", e.getMessage());
+                result.reject(e.getMessage(), e.getMessage());
             }
         }
         return formView(group, form, expenseId, model);
